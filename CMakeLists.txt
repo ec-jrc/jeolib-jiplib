@@ -936,7 +936,6 @@ if(BUILD_WITH_PYTHON)
   MESSAGE(STATUS "Python_NumPy_INCLUDE_DIRS: ${Python_NumPy_INCLUDE_DIRS}")
   MESSAGE(STATUS "Python_LIBRARIES: ${Python_LIBRARIES}")
   TARGET_INCLUDE_DIRECTORIES(${JIPLIB_LIB_NAME} PUBLIC ${Python_INCLUDE_DIRS} ${Python_NumPy_INCLUDE_DIRS})
-endif(BUILD_WITH_PYTHON)
 
 #we need INCLUDE_DIRECTORIES here instead of TARGET_INCLUDE_DIRECTORIES
 # for subfolder WORKING_DIRECTORY
@@ -1017,13 +1016,16 @@ target_link_libraries(jiplib_python
     Python::NumPy
 )
 set(JIPLIB_PYTHON_LIB_NAME ${JIPLIB_PYTHON_TARGET})
+endif(BUILD_WITH_PYTHON)
 
 set_target_properties(jiplib PROPERTIES OUTPUT_NAME "jiplib")
 
 # Installation (Crucial for Wheels) ---
 include(GNUInstallDirs)
 
-set_target_properties(jiplib_python PROPERTIES INSTALL_RPATH "$ORIGIN")
+if(BUILD_WITH_PYTHON)
+  set_target_properties(jiplib_python PROPERTIES INSTALL_RPATH "$ORIGIN")
+endif(BUILD_WITH_PYTHON)
 
 if(STANDALONE_BUILD)
   INSTALL(TARGETS ${JIPLIB_LIB_NAME}
@@ -1037,6 +1039,7 @@ if(STANDALONE_BUILD)
   
   INSTALL(FILES ${CMAKE_CURRENT_BINARY_DIR}/jiplib.pc
           DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig
+          COMPONENT libraries
   )
   
   if(BUILD_WITH_PYTHON)
@@ -1069,10 +1072,10 @@ if(STANDALONE_BUILD)
         COMMAND rm -rf ${WHEEL_DIR}
       )
     endif(CREATE_WHEEL)
+
+    INSTALL(CODE
+      "execute_process(COMMAND ${Python_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_CURRENT_BINARY_DIR}/jiplib-${JIPLIB_VERSION}-py3-none-any.whl --force-reinstall)"
+      COMPONENT wheels
+    )
   endif(BUILD_WITH_PYTHON)
-  
-  INSTALL(CODE
-    "execute_process(COMMAND ${Python_EXECUTABLE} -m pip install ${_pip_args} ${CMAKE_CURRENT_BINARY_DIR}/jiplib-${JIPLIB_VERSION}-py3-none-any.whl --force-reinstall)"
-    COMPONENT wheels
-  )    
 endif()
