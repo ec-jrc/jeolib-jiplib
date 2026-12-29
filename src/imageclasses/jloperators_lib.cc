@@ -43,6 +43,8 @@ using namespace std;
  **/
 #if MIALLIB == 1
 bool Jim::isEqual(std::shared_ptr<Jim> refImg){
+  if(!refImg)
+    return(false);
   bool isEqual=true;
   if(nrOfBand()!=refImg->nrOfBand())
     return(false);
@@ -56,8 +58,10 @@ bool Jim::isEqual(std::shared_ptr<Jim> refImg){
       isEqual=false;
       break;
     }
-    IMAGE* refMIA=refImg->getMIA(iband);
+    // Reuse thisMIA when comparing an image against itself (e.g. a.isEqual(a))
+    // so we avoid calling getMIA() twice on the same band (see issue #15).
     IMAGE* thisMIA=this->getMIA(iband);
+    IMAGE* refMIA=(refImg.get()==this) ? thisMIA : refImg->getMIA(iband);
     if(::imequalp(thisMIA,refMIA)){
       isEqual=false;
       break;

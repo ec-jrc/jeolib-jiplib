@@ -85,7 +85,7 @@ def fun2method(inputfile, outputfile_basename, json_path):
             if (arg[0]=='IMAGE *'):
                 methodDeclaration+=separator+'Jim& imRaster_'+arg[1]
                 imRasterArray.append('imRaster_'+arg[1])
-                imDeclare.append(arg[0]+' '+arg[1]+'=imRaster_'+arg[1]+'.getMIA(iband);')
+                imDeclare.append(arg[0]+' '+arg[1]+' = (this!=&imRaster_'+arg[1]+')? imRaster_'+arg[1]+'.getMIA(iband) : '+a.get("arguments")[0][1]+';')
             elif (arg[0]=='G_TYPE '): # G_TYPE as double in python
                 GTDeclare.append(arg[0]+' '+arg[1]+';')
                 GTVars.append(arg[1])
@@ -111,7 +111,7 @@ def fun2method(inputfile, outputfile_basename, json_path):
             f.write('\n\t\t\tstd::string errorString=\"Error: band number exceeds number of bands in input image\";')
             f.write('\n\t\t\tthrow(errorString);')
             f.write('\n\t\t}')
-        f.write('\n\t\t'+a.get("arguments")[0][0]+' '+a.get("arguments")[0][1]+' = 0;') # assigned later depending on destructive or not
+        f.write('\n\t\t'+a.get("arguments")[0][0]+' '+a.get("arguments")[0][1]+' = this->getMIA(iband);')
         llen=len(imDeclare)
         for i in range(1,llen):  # skip first argument since it depends on whether destructive or not
             f.write('\n\t\t'+imDeclare[i])
@@ -134,18 +134,19 @@ def fun2method(inputfile, outputfile_basename, json_path):
     \t\t\tbreak;
             \t\t}''')
 
-        f.write('\n\t\t'+a.get("arguments")[0][1]+'=this->getMIA(iband);')
         f.write('\n\t\tif(::'+a.get("name")+'('+cCall+') == NO_ERROR){')
         f.write('\n\t\t\tthis->setMIA(iband);')
         for i in imRasterArray:
-           f.write('\n\t\t\t'+i+'.setMIA(iband);')
-           f.write('\n\t\t\treturn(CE_None);')
+           f.write('\n\t\t\tif(this!=&'+i+')')
+           f.write('\n\t\t\t\t'+i+'.setMIA(iband);')
+        f.write('\n\t\t\treturn(CE_None);')
         f.write('\n\t\t}')
 
         f.write('\n\t\telse{')
         f.write('\n\t\t\tthis->setMIA(iband);')
         for i in imRasterArray:
-           f.write('\n\t\t\t'+i+'.setMIA(iband);')
+           f.write('\n\t\t\tif(this!=&'+i+')')
+           f.write('\n\t\t\t\t'+i+'.setMIA(iband);')
         f.write('\n\t\t\tstd::string errorString="Error: '+a.get("name")+'() function in MIA failed";')
         f.write('\n\t\t\tthrow(errorString);')
         f.write('\n\t\t}')

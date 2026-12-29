@@ -137,12 +137,9 @@ IMAGE* Jim::getMIA(int band){
     }
     if(m_mia.size()<band+1)
       m_mia.resize(band+1);
-    if(m_mia[band]){
-      //test
-      // std::cout << "Warning: deleting m_mia[" << band << "]" << std::endl;
-      delete(m_mia[band]);
-    }
-    m_mia[band]=new(IMAGE);
+    if(!m_mia[band])
+      m_mia[band]=new(IMAGE);
+    *m_mia[band]={};
     m_mia[band]->p_im=m_data[band];/* Pointer to image data */
     m_mia[band]->DataType=getMIADataType();
     m_mia[band]->nx=nrOfCol();
