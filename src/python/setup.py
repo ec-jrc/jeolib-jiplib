@@ -27,14 +27,14 @@ from setuptools import find_packages
 
 setup(
     name='jiplib',
-    version='1.2.3',
+    version='1.2.4',
     author='Pieter Kempeneers',
     author_email='pieter.kempeneers@ec.europa.eu',
     url='https://jeodpp.jrc.ec.europa.eu/apps/gitlab/JIPlib/jiplib',
     license='GPLv3',
     packages=find_packages(),
     package_data={'jiplib': ['_jiplib.so', 'libjiplib.so.1',
-                             'libmiallib.so.1']},
+                             'libmiallib.so.2']},
     include_package_data=True,
     # long_description=open('jiplib/README.md').read(),
     # long_description_content_type='text/markdown',

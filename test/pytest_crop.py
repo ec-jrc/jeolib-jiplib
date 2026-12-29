@@ -2,7 +2,7 @@
 # pytest_crop.py: crop
 # Author(s): Pieter.Kempeneers@ec.europa.eu
 # Copyright (c) 2016-2019 European Union (Joint Research Centre)
-# License EUPLv1.2
+# License GPLv3
 # 
 # This file is part of jiplib
 ###############################################################################

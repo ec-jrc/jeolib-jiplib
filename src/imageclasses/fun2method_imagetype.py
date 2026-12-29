@@ -83,7 +83,7 @@ def fun2method(inputfile, outputfile_basename, json_path):
             if (arg[0]=='IMAGE *'):
                 methodDeclaration+=separator+'Jim& imRaster_'+arg[1]
                 imRasterArray.append('imRaster_'+arg[1])
-                imDeclare.append(arg[0]+' '+arg[1]+'=imRaster_'+arg[1]+'.getMIA(iband);')
+                imDeclare.append(arg[0]+' '+arg[1]+' = (this!=&imRaster_'+arg[1]+')? imRaster_'+arg[1]+'.getMIA(iband) : '+a.get("arguments")[0][1]+';')
             elif (arg[0]=='G_TYPE '): # G_TYPE as double in python
                 GTDeclare.append(arg[0]+' '+arg[1]+';')
                 GTVars.append(arg[1])
